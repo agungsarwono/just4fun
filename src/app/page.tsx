@@ -1,69 +1,495 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  DailyMeta,
+  FilmOption,
+  GameMode,
+  GuessApiResponse,
+  GuessResult,
+  RevealedAnswer,
+} from "@/types/film";
+import {
+  type RoundStatus,
+  type StoredStats,
+  createEmptyStats,
+  loadStoredFreeRound,
+  loadStoredRound,
+  loadStoredStats,
+  recordFreeRoundCompletion,
+  recordRoundCompletion,
+  saveStoredFreeRound,
+  saveStoredRound,
+} from "@/lib/storage";
+import { AnswerReveal } from "@/components/AnswerReveal";
+import { CountdownTimer } from "@/components/CountdownTimer";
+import { FilmSearchCombobox } from "@/components/FilmSearchCombobox";
+import { GuessBoard } from "@/components/GuessBoard";
+import { HowToPlayModal } from "@/components/HowToPlayModal";
+import { ShareResultCard } from "@/components/ShareResultCard";
+import { StatsModal } from "@/components/StatsModal";
+
+type LoadState = "loading" | "ready" | "error";
+
+interface RoundState {
+  guesses: GuessResult[];
+  status: RoundStatus;
+  answer: RevealedAnswer | null;
+}
+
+const EMPTY_ROUND: RoundState = {
+  guesses: [],
+  status: "playing",
+  answer: null,
+};
+
+function createFreeToken(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `free-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export default function HomePage() {
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [films, setFilms] = useState<FilmOption[]>([]);
+  const [meta, setMeta] = useState<DailyMeta | null>(null);
+
+  const [mode, setMode] = useState<GameMode>("daily");
+  const [dailyRound, setDailyRound] = useState<RoundState>(EMPTY_ROUND);
+  const [freeRound, setFreeRound] = useState<RoundState>(EMPTY_ROUND);
+  const [freeToken, setFreeToken] = useState<string>("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const [stats, setStats] = useState<StoredStats>(createEmptyStats);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+
+  const boardBottomRef = useRef<HTMLDivElement>(null);
+
+  const applyLoadedPayload = useCallback(
+    (data: { films: FilmOption[]; meta: DailyMeta }) => {
+      setFilms(data.films);
+      setMeta(data.meta);
+
+      const storedDaily = loadStoredRound(data.meta.dateKey);
+      if (storedDaily) {
+        setDailyRound({
+          guesses: storedDaily.guesses,
+          status: storedDaily.status,
+          answer: storedDaily.answer ?? null,
+        });
+      } else {
+        setDailyRound(EMPTY_ROUND);
+      }
+
+      const storedFree = loadStoredFreeRound();
+      if (storedFree) {
+        setFreeToken(storedFree.roundToken);
+        setFreeRound({
+          guesses: storedFree.guesses,
+          status: storedFree.status,
+          answer: storedFree.answer ?? null,
+        });
+      } else {
+        setFreeToken(createFreeToken());
+        setFreeRound(EMPTY_ROUND);
+      }
+
+      setStats(loadStoredStats());
+      setLoadState("ready");
+    },
+    [],
+  );
+
+  const fetchFilms = useCallback(async () => {
+    setLoadState("loading");
+    setErrorMessage("");
+    try {
+      const response = await fetch("/api/films");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      applyLoadedPayload(data);
+    } catch {
+      setErrorMessage("Gagal memuat data film. Periksa koneksi dan coba lagi.");
+      setLoadState("error");
+    }
+  }, [applyLoadedPayload]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/films")
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        applyLoadedPayload(data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setErrorMessage("Gagal memuat data film. Periksa koneksi dan coba lagi.");
+        setLoadState("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyLoadedPayload]);
+
+  const activeRound = mode === "daily" ? dailyRound : freeRound;
+  const guessedIds = new Set(activeRound.guesses.map((g) => g.filmId));
+
+  function startNewFreeRound() {
+    const nextToken = createFreeToken();
+    setFreeToken(nextToken);
+    setFreeRound(EMPTY_ROUND);
+    setMode("free");
+    setErrorMessage("");
+    saveStoredFreeRound({
+      roundToken: nextToken,
+      guesses: [],
+      status: "playing",
+    });
+  }
+
+  function resetFreeRound() {
+    const currentToken = freeToken || createFreeToken();
+    if (!freeToken) {
+      setFreeToken(currentToken);
+    }
+    setFreeRound(EMPTY_ROUND);
+    setErrorMessage("");
+    saveStoredFreeRound({
+      roundToken: currentToken,
+      guesses: [],
+      status: "playing",
+    });
+  }
+
+  async function handleSubmitFilm(filmId: string) {
+    if (!meta || activeRound.status !== "playing" || submitting) return;
+
+    const currentToken = mode === "free" ? freeToken || createFreeToken() : "";
+    if (mode === "free" && !freeToken) {
+      setFreeToken(currentToken);
+    }
+
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/api/guess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filmId,
+          mode,
+          dateKey: meta.dateKey,
+          roundToken: mode === "free" ? currentToken : undefined,
+          previousGuessIds: activeRound.guesses.map((g) => g.filmId),
+        }),
+      });
+
+      if (response.status === 409) {
+        await fetchFilms();
+        return;
+      }
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        const msg =
+          errorData && typeof errorData.error === "string"
+            ? errorData.error
+            : "Terjadi kesalahan saat mengirim tebakan.";
+        setErrorMessage(msg);
+        return;
+      }
+
+      const data: GuessApiResponse = await response.json();
+      const updatedGuesses = [...activeRound.guesses, data.result];
+
+      let newStatus: RoundStatus = "playing";
+      if (data.result.isCorrect) {
+        newStatus = "won";
+      } else if (updatedGuesses.length >= meta.maxGuesses) {
+        newStatus = "lost";
+      }
+
+      const nextRoundState: RoundState = {
+        guesses: updatedGuesses,
+        status: newStatus,
+        answer: data.answer ?? activeRound.answer,
+      };
+
+      if (mode === "daily") {
+        setDailyRound(nextRoundState);
+        saveStoredRound({
+          dateKey: meta.dateKey,
+          edition: meta.edition,
+          guesses: updatedGuesses,
+          status: newStatus,
+          answer: data.answer,
+        });
+
+        if (newStatus !== "playing") {
+          const updatedStats = recordRoundCompletion(
+            loadStoredStats(),
+            meta.dateKey,
+            newStatus === "won",
+            updatedGuesses.length,
+          );
+          setStats(updatedStats);
+        }
+      } else {
+        setFreeRound(nextRoundState);
+        saveStoredFreeRound({
+          roundToken: currentToken,
+          guesses: updatedGuesses,
+          status: newStatus,
+          answer: data.answer,
+        });
+
+        if (newStatus !== "playing") {
+          const updatedStats = recordFreeRoundCompletion(
+            loadStoredStats(),
+            newStatus === "won",
+          );
+          setStats(updatedStats);
+        }
+      }
+
+      setErrorMessage("");
+
+      requestAnimationFrame(() => {
+        boardBottomRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "end",
+        });
+      });
+    } catch {
+      setErrorMessage("Koneksi terputus. Coba lagi.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loadState === "loading") {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <output className="block text-base font-semibold text-[#6C151E]">
+          Memuat data film...
+        </output>
       </main>
-    </div>
+    );
+  }
+
+  if (loadState === "error") {
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
+        <p className="text-base font-semibold text-[#6C151E]" role="alert">
+          {errorMessage}
+        </p>
+        <button
+          type="button"
+          onClick={() => void fetchFilms()}
+          className="min-h-[48px] rounded-lg border-2 border-[#6C151E] bg-[#6C151E] px-6 py-2.5 text-sm font-bold text-[#F5DABF] hover:bg-[#521017] active:bg-[#3D0B10]"
+        >
+          Coba Lagi
+        </button>
+      </main>
+    );
+  }
+
+  const maxGuesses = meta?.maxGuesses ?? 8;
+  const isFinished = activeRound.status !== "playing";
+
+  return (
+    <>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-6 space-y-4">
+        {/* Top Bento Grid */}
+        <header className="grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div className="md:col-span-7 rounded-xl border-2 border-[#6C151E] bg-[#6C151E] text-[#F5DABF] p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5DABF] leading-none">
+                  Sineas Harian
+                </h1>
+                <p className="mt-2 text-xs sm:text-sm text-[#F5DABF]/90">
+                  Tebak film Indonesia dari petunjuk tahun, durasi, genre, pemeran, sutradara, studio, dan rating.
+                </p>
+              </div>
+              {meta && (
+                <span className="shrink-0 rounded-lg border border-[#F5DABF]/40 bg-[#F5DABF] px-3 py-1.5 text-xs font-bold text-[#6C151E] tabular-nums">
+                  {mode === "daily" ? `Edisi #${meta.edition}` : "Mode Bebas"}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Pilih mode permainan"
+                className="inline-flex rounded-lg border-2 border-[#F5DABF]/40 bg-[#521017] p-1 gap-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={mode === "daily"}
+                  onClick={() => {
+                    setMode("daily");
+                    setErrorMessage("");
+                  }}
+                  className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
+                    mode === "daily"
+                      ? "bg-[#F5DABF] text-[#6C151E]"
+                      : "text-[#F5DABF] hover:bg-[#F5DABF]/15"
+                  }`}
+                >
+                  Harian
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "free"}
+                  onClick={() => {
+                    setMode("free");
+                    setErrorMessage("");
+                  }}
+                  className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
+                    mode === "free"
+                      ? "bg-[#F5DABF] text-[#6C151E]"
+                      : "text-[#F5DABF] hover:bg-[#F5DABF]/15"
+                  }`}
+                >
+                  Bebas (Tanpa Batas)
+                </button>
+              </div>
+
+              {mode === "free" && (
+                <>
+                  <button
+                    type="button"
+                    onClick={startNewFreeRound}
+                    className="min-h-[44px] rounded-lg border-2 border-[#F5DABF] bg-[#0F3D3A] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#F5DABF] hover:bg-[#0A2C2A]"
+                  >
+                    Acak Film Baru
+                  </button>
+                  <button
+                    type="button"
+                    disabled={freeRound.guesses.length === 0}
+                    onClick={resetFreeRound}
+                    className="min-h-[44px] rounded-lg border-2 border-[#F5DABF]/70 bg-transparent px-3.5 py-2 text-xs sm:text-sm font-bold text-[#F5DABF] hover:bg-[#F5DABF]/15 disabled:opacity-50"
+                  >
+                    Reset
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="md:col-span-5 grid grid-cols-2 gap-3 rounded-xl border-2 border-[#0F3D3A] bg-[#0F3D3A] text-[#F5DABF] p-4 sm:p-5">
+            <div className="rounded-lg border border-[#F5DABF]/25 bg-[#0A2C2A] p-3 flex flex-col justify-between">
+              <span className="text-xs font-medium text-[#F5DABF]/85">
+                Tebakan Ronde
+              </span>
+              <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#F5DABF] tabular-nums">
+                {activeRound.guesses.length} / {maxGuesses}
+              </span>
+            </div>
+
+            <div className="rounded-lg border border-[#F5DABF]/25 bg-[#0A2C2A] p-3 flex flex-col justify-between">
+              <span className="text-xs font-medium text-[#F5DABF]/85">
+                {mode === "daily" ? "Reset Harian" : "Streak Harian"}
+              </span>
+              {mode === "daily" && meta ? (
+                <CountdownTimer nextResetIso={meta.nextResetIso} />
+              ) : (
+                <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#F5DABF] tabular-nums">
+                  {stats.currentStreak}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowHowToPlay(true)}
+              className="min-h-[44px] rounded-lg border border-[#F5DABF]/40 bg-[#F5DABF] px-3 py-2 text-sm font-bold text-[#0F3D3A] hover:bg-[#EBC8A6]"
+            >
+              Cara Bermain
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowStats(true)}
+              className="min-h-[44px] rounded-lg border border-[#F5DABF]/40 bg-[#F5DABF] px-3 py-2 text-sm font-bold text-[#0F3D3A] hover:bg-[#EBC8A6]"
+            >
+              Statistik
+            </button>
+          </div>
+        </header>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-semibold text-[#6C151E]"
+          >
+            {errorMessage}
+          </p>
+        )}
+
+        {/* Search Bento Tile */}
+        <section
+          aria-label="Kolom pencarian tebakan"
+          className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] p-4 sm:p-5"
+        >
+          <FilmSearchCombobox
+            films={films}
+            guessedIds={guessedIds}
+            disabled={isFinished}
+            submitting={submitting}
+            remainingGuesses={maxGuesses - activeRound.guesses.length}
+            onSubmitFilm={handleSubmitFilm}
+          />
+        </section>
+
+        {/* End-of-Round Bento Grid (Answer + Share Result Card) */}
+        {isFinished && activeRound.answer && meta && (
+          <div className="space-y-4">
+            <AnswerReveal
+              answer={activeRound.answer}
+              won={activeRound.status === "won"}
+              guessCount={activeRound.guesses.length}
+            />
+            <ShareResultCard
+              mode={mode}
+              edition={meta.edition}
+              guesses={activeRound.guesses}
+              status={activeRound.status}
+              maxGuesses={maxGuesses}
+              answer={activeRound.answer}
+              stats={stats}
+              onPlayFreeRound={startNewFreeRound}
+            />
+          </div>
+        )}
+
+        <GuessBoard guesses={activeRound.guesses} maxGuesses={maxGuesses} />
+
+        <div ref={boardBottomRef} />
+      </main>
+
+      <footer className="border-t-2 border-[#6C151E] bg-[#FFF9F2] py-3 text-center text-xs font-medium text-[#5C4941]">
+        Sineas Harian &middot; Tebak film Indonesia &middot; Mode Harian (00:00 WIB) &amp; Mode Bebas
+      </footer>
+
+      <HowToPlayModal
+        open={showHowToPlay}
+        onClose={() => setShowHowToPlay(false)}
+      />
+      <StatsModal
+        open={showStats}
+        onClose={() => setShowStats(false)}
+        stats={stats}
+      />
+    </>
   );
 }
