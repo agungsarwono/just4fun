@@ -246,6 +246,7 @@ export function buildShareText(params: {
   guesses: GuessResult[];
   status: RoundStatus;
   maxGuesses: number;
+  challengeUrl?: string;
 }): string {
   const score =
     params.status === "won"
@@ -257,5 +258,8 @@ export function buildShareText(params: {
       : "Sineas Harian (Mode Bebas)";
   const header = `${label} (${score})`;
   const rows = buildEmojiRows(params.guesses).join("\n");
+  if (params.challengeUrl) {
+    return `${header}\n${rows}\nTantang balik: ${params.challengeUrl}`;
+  }
   return `${header}\n${rows}`;
 }

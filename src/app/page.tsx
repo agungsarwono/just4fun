@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   DailyMeta,
@@ -45,9 +46,28 @@ const EMPTY_ROUND: RoundState = {
 
 function createFreeToken(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
+    return crypto.randomUUID().slice(0, 8);
   }
-  return `free-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function readUrlSeed(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("seed");
+  if (!raw) return null;
+  const cleaned = raw.trim().slice(0, 64);
+  return /^[a-zA-Z0-9_-]+$/.test(cleaned) ? cleaned : null;
+}
+
+function syncUrlSeed(seed: string | null): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (seed) {
+    url.searchParams.set("seed", seed);
+  } else {
+    url.searchParams.delete("seed");
+  }
+  window.history.replaceState(null, "", url.pathname + url.search);
 }
 
 export default function HomePage() {
@@ -60,6 +80,7 @@ export default function HomePage() {
   const [dailyRound, setDailyRound] = useState<RoundState>(EMPTY_ROUND);
   const [freeRound, setFreeRound] = useState<RoundState>(EMPTY_ROUND);
   const [freeToken, setFreeToken] = useState<string>("");
+  const [challengeCopied, setChallengeCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [stats, setStats] = useState<StoredStats>(createEmptyStats);
@@ -84,8 +105,27 @@ export default function HomePage() {
         setDailyRound(EMPTY_ROUND);
       }
 
+      const urlSeed = readUrlSeed();
       const storedFree = loadStoredFreeRound();
-      if (storedFree) {
+
+      if (urlSeed) {
+        setMode("free");
+        setFreeToken(urlSeed);
+        if (storedFree && storedFree.roundToken === urlSeed) {
+          setFreeRound({
+            guesses: storedFree.guesses,
+            status: storedFree.status,
+            answer: storedFree.answer ?? null,
+          });
+        } else {
+          setFreeRound(EMPTY_ROUND);
+          saveStoredFreeRound({
+            roundToken: urlSeed,
+            guesses: [],
+            status: "playing",
+          });
+        }
+      } else if (storedFree) {
         setFreeToken(storedFree.roundToken);
         setFreeRound({
           guesses: storedFree.guesses,
@@ -93,7 +133,8 @@ export default function HomePage() {
           answer: storedFree.answer ?? null,
         });
       } else {
-        setFreeToken(createFreeToken());
+        const freshToken = createFreeToken();
+        setFreeToken(freshToken);
         setFreeRound(EMPTY_ROUND);
       }
 
@@ -141,17 +182,47 @@ export default function HomePage() {
   const activeRound = mode === "daily" ? dailyRound : freeRound;
   const guessedIds = new Set(activeRound.guesses.map((g) => g.filmId));
 
+  function switchMode(nextMode: GameMode) {
+    setMode(nextMode);
+    setErrorMessage("");
+    setChallengeCopied(false);
+    if (nextMode === "daily") {
+      syncUrlSeed(null);
+    } else {
+      const token = freeToken || createFreeToken();
+      if (!freeToken) setFreeToken(token);
+      syncUrlSeed(token);
+    }
+  }
+
   function startNewFreeRound() {
     const nextToken = createFreeToken();
     setFreeToken(nextToken);
     setFreeRound(EMPTY_ROUND);
     setMode("free");
     setErrorMessage("");
+    setChallengeCopied(false);
+    syncUrlSeed(nextToken);
     saveStoredFreeRound({
       roundToken: nextToken,
       guesses: [],
       status: "playing",
     });
+  }
+
+  async function handleCopyChallenge() {
+    if (typeof window === "undefined") return;
+    const token = freeToken || createFreeToken();
+    if (!freeToken) setFreeToken(token);
+    syncUrlSeed(token);
+    const challengeUrl = `${window.location.origin}/?seed=${encodeURIComponent(token)}`;
+    try {
+      await navigator.clipboard.writeText(challengeUrl);
+      setChallengeCopied(true);
+      setTimeout(() => setChallengeCopied(false), 3000);
+    } catch {
+      setChallengeCopied(false);
+    }
   }
 
   function resetFreeRound() {
@@ -307,6 +378,25 @@ export default function HomePage() {
   return (
     <>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-6 space-y-4">
+        {/* Top Hub Navigation */}
+        <nav
+          aria-label="Pilih permainan"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span
+            aria-current="page"
+            className="inline-flex min-h-[44px] items-center rounded-lg border-2 border-[#0F3D3A] bg-[#0F3D3A] px-4 py-2 text-sm font-bold text-[#F5DABF]"
+          >
+            Tebak Film
+          </span>
+          <Link
+            href="/koneksi"
+            className="inline-flex min-h-[44px] items-center rounded-lg border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-2 text-sm font-bold text-[#6C151E] hover:bg-[#6C151E] hover:text-[#F5DABF]"
+          >
+            Koneksi Sinema
+          </Link>
+        </nav>
+
         {/* Top Bento Grid */}
         <header className="grid grid-cols-1 gap-4 md:grid-cols-12">
           <div className="md:col-span-7 rounded-xl border-2 border-[#6C151E] bg-[#6C151E] text-[#F5DABF] p-4 sm:p-5 flex flex-col justify-between gap-4">
@@ -335,10 +425,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   aria-pressed={mode === "daily"}
-                  onClick={() => {
-                    setMode("daily");
-                    setErrorMessage("");
-                  }}
+                  onClick={() => switchMode("daily")}
                   className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                     mode === "daily"
                       ? "bg-[#F5DABF] text-[#6C151E]"
@@ -350,10 +437,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   aria-pressed={mode === "free"}
-                  onClick={() => {
-                    setMode("free");
-                    setErrorMessage("");
-                  }}
+                  onClick={() => switchMode("free")}
                   className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors ${
                     mode === "free"
                       ? "bg-[#F5DABF] text-[#6C151E]"
@@ -380,6 +464,13 @@ export default function HomePage() {
                     className="min-h-[44px] rounded-lg border-2 border-[#F5DABF]/70 bg-transparent px-3.5 py-2 text-xs sm:text-sm font-bold text-[#F5DABF] hover:bg-[#F5DABF]/15 disabled:opacity-50"
                   >
                     Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyChallenge()}
+                    className="min-h-[44px] rounded-lg border-2 border-[#F5DABF] bg-[#F5DABF] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#6C151E] hover:bg-[#EBC8A6]"
+                  >
+                    {challengeCopied ? "Link Disalin!" : "Tantang Teman"}
                   </button>
                 </>
               )}
@@ -462,6 +553,7 @@ export default function HomePage() {
             <ShareResultCard
               mode={mode}
               edition={meta.edition}
+              freeToken={freeToken}
               guesses={activeRound.guesses}
               status={activeRound.status}
               maxGuesses={maxGuesses}

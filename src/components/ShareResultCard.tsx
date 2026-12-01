@@ -12,6 +12,7 @@ import {
 interface ShareResultCardProps {
   mode: GameMode;
   edition: number;
+  freeToken?: string;
   guesses: GuessResult[];
   status: RoundStatus;
   maxGuesses: number;
@@ -23,6 +24,7 @@ interface ShareResultCardProps {
 export function ShareResultCard({
   mode,
   edition,
+  freeToken,
   guesses,
   status,
   maxGuesses,
@@ -31,6 +33,7 @@ export function ShareResultCard({
   onPlayFreeRound,
 }: ShareResultCardProps) {
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const won = status === "won";
   const scoreLabel = won
@@ -43,17 +46,23 @@ export function ShareResultCard({
     totalPlayed > 0 ? Math.round((totalWon / totalPlayed) * 100) : 0;
 
   const emojiRows = buildEmojiRows(guesses);
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const challengeUrl =
+    mode === "free" && freeToken && origin
+      ? `${origin}/?seed=${encodeURIComponent(freeToken)}`
+      : undefined;
+
   const shareText = buildShareText({
     mode,
     edition,
     guesses,
     status,
     maxGuesses,
+    challengeUrl,
   });
 
   const encodedText = encodeURIComponent(shareText);
-  const shareUrl =
-    typeof window !== "undefined" ? window.location.origin : "";
+  const shareUrl = challengeUrl ?? origin;
   const encodedUrl = encodeURIComponent(shareUrl);
 
   async function handleCopy() {
@@ -63,6 +72,17 @@ export function ShareResultCard({
       setTimeout(() => setCopied(false), 3000);
     } catch {
       setCopied(false);
+    }
+  }
+
+  async function handleCopyChallengeLink() {
+    if (!challengeUrl) return;
+    try {
+      await navigator.clipboard.writeText(challengeUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 3000);
+    } catch {
+      setCopiedLink(false);
     }
   }
 
@@ -180,6 +200,16 @@ export function ShareResultCard({
           >
             {copied ? "Tersalin!" : "Salin Teks"}
           </button>
+
+          {challengeUrl && (
+            <button
+              type="button"
+              onClick={() => void handleCopyChallengeLink()}
+              className="min-h-[44px] rounded-lg border-2 border-[#6C151E] bg-[#6C151E] px-4 py-2 text-sm font-bold text-[#F5DABF] hover:bg-[#521017]"
+            >
+              {copiedLink ? "Link Tantangan Disalin!" : "Salin Link Tantangan"}
+            </button>
+          )}
 
           <a
             href={`https://wa.me/?text=${encodedText}`}

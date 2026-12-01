@@ -1,15 +1,51 @@
 [
   {
-    "id": "ada-apa-dengan-cinta",
-    "title": "Ada Apa dengan Cinta?",
-    "year": 2002,
-    "runtime": 112,
-    "genres": ["Drama", "Romansa"],
-    "cast": ["Dian Sastrowardoyo", "Nicholas Saputra", "Titi Kamal", "Ladya Cheryl"],
-    "director": "Rudi Soedjarwo",
-    "studio": "Miles Films",
+    "id": "janur-kuning",
+    "title": "Janur Kuning",
+    "year": 1979,
+    "runtime": 127,
+    "genres": ["Sejarah", "Perang", "Drama"],
+    "cast": ["Kaharuddin Syah", "Deddy Sutomo", "Sutopo HS"],
+    "director": "Alam Surawidjaja",
+    "studio": "Metro 77 Film",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
+    "id": "naga-bonar",
+    "title": "Naga Bonar",
+    "year": 1987,
+    "runtime": 95,
+    "genres": ["Komedi", "Drama", "Sejarah"],
+    "cast": ["Deddy Mizwar", "Nurul Arifin", "Afrizal Anoda"],
+    "director": "M.T. Risyaf",
+    "studio": "Prasidi Teta Film",
     "ageRating": "13+",
     "isAnswer": true
+  },
+  {
+    "id": "catatan-si-boy",
+    "title": "Catatan Si Boy",
+    "year": 1987,
+    "runtime": 90,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Onky Alexander", "Meriam Bellina", "Ayu Azhari", "Didi Petet"],
+    "director": "Nasri Cheppy",
+    "studio": "Kanta Indah Film",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "daun-di-atas-bantal",
+    "title": "Daun di Atas Bantal",
+    "year": 1998,
+    "runtime": 83,
+    "genres": ["Drama"],
+    "cast": ["Christine Hakim", "Heru", "Kancil", "Sugeng"],
+    "director": "Garin Nugroho",
+    "studio": "Christine Hakim Film",
+    "ageRating": "13+",
+    "isAnswer": false
   },
   {
     "id": "petualangan-sherina",
@@ -24,6 +60,66 @@
     "isAnswer": true
   },
   {
+    "id": "pasir-berbisik",
+    "title": "Pasir Berbisik",
+    "year": 2001,
+    "runtime": 106,
+    "genres": ["Drama"],
+    "cast": ["Dian Sastrowardoyo", "Christine Hakim", "Slamet Rahardjo", "Didi Petet"],
+    "director": "Nan Achnas",
+    "studio": "Salto Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "ada-apa-dengan-cinta",
+    "title": "Ada Apa dengan Cinta?",
+    "year": 2002,
+    "runtime": 112,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Dian Sastrowardoyo", "Nicholas Saputra", "Titi Kamal", "Ladya Cheryl"],
+    "director": "Rudi Soedjarwo",
+    "studio": "Miles Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "arisan",
+    "title": "Arisan!",
+    "year": 2003,
+    "runtime": 129,
+    "genres": ["Komedi", "Drama"],
+    "cast": ["Tora Sudiro", "Cut Mini", "Aida Nurmala", "Surya Saputra"],
+    "director": "Nia Dinata",
+    "studio": "Kalyana Shira Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "mengejar-matahari",
+    "title": "Mengejar Matahari",
+    "year": 2004,
+    "runtime": 86,
+    "genres": ["Drama"],
+    "cast": ["Winky Wiryawan", "Fauzi Baadilla", "Fedi Nuril", "Udjo"],
+    "director": "Rudi Soedjarwo",
+    "studio": "SinemArt",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "janji-joni",
+    "title": "Janji Joni",
+    "year": 2005,
+    "runtime": 83,
+    "genres": ["Komedi", "Drama", "Romansa"],
+    "cast": ["Nicholas Saputra", "Mariana Renata", "Rachel Maryam", "Surya Saputra"],
+    "director": "Joko Anwar",
+    "studio": "Kalyana Shira Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
     "id": "gie",
     "title": "Gie",
     "year": 2005,
@@ -33,7 +129,67 @@
     "director": "Riri Riza",
     "studio": "Miles Films",
     "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "kuntilanak-2006",
+    "title": "Kuntilanak",
+    "year": 2006,
+    "runtime": 95,
+    "genres": ["Horor", "Thriller"],
+    "cast": ["Julie Estelle", "Evan Sanders", "Ratu Felisha"],
+    "director": "Rizal Mantovani",
+    "studio": "MVP Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "kala",
+    "title": "Kala",
+    "year": 2007,
+    "runtime": 102,
+    "genres": ["Misteri", "Thriller", "Kriminal"],
+    "cast": ["Fachri Albar", "Ario Bayu", "Shanty", "Fahrani"],
+    "director": "Joko Anwar",
+    "studio": "MD Pictures",
+    "ageRating": "17+",
     "isAnswer": false
+  },
+  {
+    "id": "quickie-express",
+    "title": "Quickie Express",
+    "year": 2007,
+    "runtime": 117,
+    "genres": ["Komedi", "Romansa"],
+    "cast": ["Tora Sudiro", "Amink", "Lukman Sardi", "Sandra Dewi"],
+    "director": "Dimas Djayadiningrat",
+    "studio": "Kalyana Shira Films",
+    "ageRating": "17+",
+    "isAnswer": false
+  },
+  {
+    "id": "radit-dan-jani",
+    "title": "Radit dan Jani",
+    "year": 2008,
+    "runtime": 105,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Vino G. Bastian", "Fahrani"],
+    "director": "Upi Avianto",
+    "studio": "IFI Sinema",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "ayat-ayat-cinta",
+    "title": "Ayat-Ayat Cinta",
+    "year": 2008,
+    "runtime": 120,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Fedi Nuril", "Rianti Cartwright", "Carissa Putri", "Zaskia Adya Mecca"],
+    "director": "Hanung Bramantyo",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
   },
   {
     "id": "laskar-pelangi",
@@ -48,16 +204,52 @@
     "isAnswer": true
   },
   {
-    "id": "ayat-ayat-cinta",
-    "title": "Ayat-Ayat Cinta",
-    "year": 2008,
-    "runtime": 120,
-    "genres": ["Drama", "Romansa"],
-    "cast": ["Fedi Nuril", "Rianti Cartwright", "Carissa Putri", "Zaskia Adya Mecca"],
-    "director": "Hanung Bramantyo",
-    "studio": "MD Pictures",
+    "id": "pintu-terlarang",
+    "title": "Pintu Terlarang",
+    "year": 2009,
+    "runtime": 115,
+    "genres": ["Thriller", "Misteri"],
+    "cast": ["Fachri Albar", "Marsha Timothy", "Ario Bayu", "Tio Pakusadewo"],
+    "director": "Joko Anwar",
+    "studio": "Lifelike Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "keramat",
+    "title": "Keramat",
+    "year": 2009,
+    "runtime": 82,
+    "genres": ["Horor", "Misteri"],
+    "cast": ["Poppy Sovia", "Migi Parahita", "Sadha Triyudha", "Miea Kusuma"],
+    "director": "Monty Tiwa",
+    "studio": "Starvision Plus",
     "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "sang-pemimpi",
+    "title": "Sang Pemimpi",
+    "year": 2009,
+    "runtime": 120,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Vikri Setiawan", "Rendy Ahmad", "Azwir Fitrianto", "Lukman Sardi"],
+    "director": "Riri Riza",
+    "studio": "Miles Films",
+    "ageRating": "SU",
     "isAnswer": false
+  },
+  {
+    "id": "alangkah-lucunya-negeri-ini",
+    "title": "Alangkah Lucunya (Negeri Ini)",
+    "year": 2010,
+    "runtime": 105,
+    "genres": ["Komedi", "Drama"],
+    "cast": ["Reza Rahadian", "Tio Pakusadewo", "Deddy Mizwar", "Slamet Rahardjo"],
+    "director": "Deddy Mizwar",
+    "studio": "Citra Sinema",
+    "ageRating": "13+",
+    "isAnswer": true
   },
   {
     "id": "the-raid",
@@ -69,6 +261,30 @@
     "director": "Gareth Evans",
     "studio": "Merantau Films",
     "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "modus-anomali",
+    "title": "Modus Anomali",
+    "year": 2012,
+    "runtime": 87,
+    "genres": ["Thriller", "Misteri"],
+    "cast": ["Rio Dewanto", "Hannah Al Rashid", "Marsha Timothy", "Surya Saputra"],
+    "director": "Joko Anwar",
+    "studio": "Lifelike Pictures",
+    "ageRating": "17+",
+    "isAnswer": false
+  },
+  {
+    "id": "perahu-kertas",
+    "title": "Perahu Kertas",
+    "year": 2012,
+    "runtime": 107,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Maudy Ayunda", "Adipati Dolken", "Reza Rahadian", "Tio Pakusadewo"],
+    "director": "Hanung Bramantyo",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
     "isAnswer": true
   },
   {
@@ -96,6 +312,18 @@
     "isAnswer": true
   },
   {
+    "id": "soekarno",
+    "title": "Soekarno",
+    "year": 2013,
+    "runtime": 137,
+    "genres": ["Biografi", "Drama", "Sejarah"],
+    "cast": ["Ario Bayu", "Maudy Koesnaedi", "Tika Bravani", "Lukman Sardi"],
+    "director": "Hanung Bramantyo",
+    "studio": "Dapur Film",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
     "id": "tenggelamnya-kapal-van-der-wijck",
     "title": "Tenggelamnya Kapal Van der Wijck",
     "year": 2013,
@@ -104,6 +332,54 @@
     "cast": ["Herjunot Ali", "Pevita Pearce", "Reza Rahadian", "Randy Nidji"],
     "director": "Sunil Soraya",
     "studio": "Soraya Intercine Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "comic-8",
+    "title": "Comic 8",
+    "year": 2014,
+    "runtime": 105,
+    "genres": ["Aksi", "Komedi"],
+    "cast": ["Ernest Prakasa", "Arie Kriting", "Kemal Palevi", "Indro Warkop"],
+    "director": "Anggy Umbara",
+    "studio": "Falcon Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "the-raid-2",
+    "title": "The Raid 2: Berandal",
+    "year": 2014,
+    "runtime": 148,
+    "genres": ["Aksi", "Kriminal", "Thriller"],
+    "cast": ["Iko Uwais", "Arifin Putra", "Julie Estelle", "Yayan Ruhian"],
+    "director": "Gareth Evans",
+    "studio": "Merantau Films",
+    "ageRating": "17+",
+    "isAnswer": false
+  },
+  {
+    "id": "filosofi-kopi",
+    "title": "Filosofi Kopi",
+    "year": 2015,
+    "runtime": 117,
+    "genres": ["Drama"],
+    "cast": ["Chicco Jerikho", "Rio Dewanto", "Julie Estelle", "Slamet Rahardjo"],
+    "director": "Angga Dwimas Sasongko",
+    "studio": "Visinema Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "ada-apa-dengan-cinta-2",
+    "title": "Ada Apa dengan Cinta? 2",
+    "year": 2016,
+    "runtime": 124,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Dian Sastrowardoyo", "Nicholas Saputra", "Titi Kamal", "Sissy Priscillia"],
+    "director": "Riri Riza",
+    "studio": "Miles Films",
     "ageRating": "13+",
     "isAnswer": false
   },
@@ -120,6 +396,18 @@
     "isAnswer": true
   },
   {
+    "id": "rudy-habibie",
+    "title": "Rudy Habibie",
+    "year": 2016,
+    "runtime": 124,
+    "genres": ["Biografi", "Drama", "Sejarah"],
+    "cast": ["Reza Rahadian", "Chelsea Islan", "Indah Permatasari", "Ernest Prakasa"],
+    "director": "Hanung Bramantyo",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
     "id": "warkop-dki-reborn",
     "title": "Warkop DKI Reborn: Jangkrik Boss! Part 1",
     "year": 2016,
@@ -132,6 +420,18 @@
     "isAnswer": true
   },
   {
+    "id": "headshot",
+    "title": "Headshot",
+    "year": 2016,
+    "runtime": 115,
+    "genres": ["Aksi", "Thriller"],
+    "cast": ["Iko Uwais", "Chelsea Islan", "Julie Estelle", "Zack Lee"],
+    "director": "Timo Tjahjanto",
+    "studio": "Screenplay Infinite Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
     "id": "cek-toko-sebelah",
     "title": "Cek Toko Sebelah",
     "year": 2016,
@@ -139,6 +439,66 @@
     "genres": ["Komedi", "Drama", "Keluarga"],
     "cast": ["Ernest Prakasa", "Dion Wiyoko", "Chew Kin Wah", "Gisella Anastasia"],
     "director": "Ernest Prakasa",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "danur",
+    "title": "Danur: I Can See Ghosts",
+    "year": 2017,
+    "runtime": 78,
+    "genres": ["Horor"],
+    "cast": ["Prilly Latuconsina", "Sandrinna Michelle", "Shareefa Daanish"],
+    "director": "Awi Suryadi",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "kartini",
+    "title": "Kartini",
+    "year": 2017,
+    "runtime": 122,
+    "genres": ["Biografi", "Drama", "Sejarah"],
+    "cast": ["Dian Sastrowardoyo", "Christine Hakim", "Acha Septriasa", "Reza Rahadian"],
+    "director": "Hanung Bramantyo",
+    "studio": "Legacy Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "critical-eleven",
+    "title": "Critical Eleven",
+    "year": 2017,
+    "runtime": 135,
+    "genres": ["Drama", "Romansa"],
+    "cast": ["Reza Rahadian", "Adinia Wirasti"],
+    "director": "Monty Tiwa",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "jailangkung-2017",
+    "title": "Jailangkung",
+    "year": 2017,
+    "runtime": 86,
+    "genres": ["Horor", "Misteri"],
+    "cast": ["Amanda Rawles", "Jefri Nichol", "Lukman Sardi"],
+    "director": "Rizal Mantovani",
+    "studio": "Screenplay Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "sweet-20",
+    "title": "Sweet 20",
+    "year": 2017,
+    "runtime": 109,
+    "genres": ["Komedi", "Drama", "Musikal"],
+    "cast": ["Tatjana Saphira", "Morgan Oey", "Slamet Rahardjo", "Lukman Sardi"],
+    "director": "Ody C. Harahap",
     "studio": "Starvision Plus",
     "ageRating": "13+",
     "isAnswer": true
@@ -156,6 +516,42 @@
     "isAnswer": true
   },
   {
+    "id": "posesif",
+    "title": "Posesif",
+    "year": 2017,
+    "runtime": 102,
+    "genres": ["Drama", "Romansa", "Thriller"],
+    "cast": ["Putri Marino", "Adipati Dolken", "Cut Mini", "Yayu Unru"],
+    "director": "Edwin",
+    "studio": "Palari Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "marlina-si-pembunuh-dalam-empat-babak",
+    "title": "Marlina si Pembunuh dalam Empat Babak",
+    "year": 2017,
+    "runtime": 93,
+    "genres": ["Drama", "Thriller"],
+    "cast": ["Marsha Timothy", "Dea Panendra", "Yoga Pratama", "Egy Fedly"],
+    "director": "Mouly Surya",
+    "studio": "Cinesurya",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "susah-sinyal",
+    "title": "Susah Sinyal",
+    "year": 2017,
+    "runtime": 110,
+    "genres": ["Komedi", "Drama", "Keluarga"],
+    "cast": ["Adinia Wirasti", "Ernest Prakasa", "Aurora Ribero", "Asri Welas"],
+    "director": "Ernest Prakasa",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
     "id": "dilan-1990",
     "title": "Dilan 1990",
     "year": 2018,
@@ -164,6 +560,54 @@
     "cast": ["Iqbaal Ramadhan", "Vanesha Prescilla", "Sissy Prescillia", "Ira Wibowo"],
     "director": "Fajar Bustomi",
     "studio": "Max Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "sebelum-iblis-menjemput",
+    "title": "Sebelum Iblis Menjemput",
+    "year": 2018,
+    "runtime": 110,
+    "genres": ["Horor", "Thriller"],
+    "cast": ["Chelsea Islan", "Pevita Pearce", "Karina Suwandi", "Ray Sahetapy"],
+    "director": "Timo Tjahjanto",
+    "studio": "Sky Media",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "the-night-comes-for-us",
+    "title": "The Night Comes for Us",
+    "year": 2018,
+    "runtime": 121,
+    "genres": ["Aksi", "Thriller", "Kriminal"],
+    "cast": ["Joe Taslim", "Iko Uwais", "Julie Estelle", "Arifin Putra"],
+    "director": "Timo Tjahjanto",
+    "studio": "Screenplay Infinite Films",
+    "ageRating": "21+",
+    "isAnswer": true
+  },
+  {
+    "id": "suzzanna-bernapas-dalam-kubur",
+    "title": "Suzzanna: Bernapas dalam Kubur",
+    "year": 2018,
+    "runtime": 125,
+    "genres": ["Horor", "Drama"],
+    "cast": ["Luna Maya", "Herjunot Ali", "Teuku Rifnu Wikana", "Alex Abbad"],
+    "director": "Rocky Soraya",
+    "studio": "Soraya Intercine Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "milly-dan-mamet",
+    "title": "Milly & Mamet: Ini Bukan Cinta & Rangga",
+    "year": 2018,
+    "runtime": 101,
+    "genres": ["Komedi", "Romansa", "Drama"],
+    "cast": ["Sissy Priscillia", "Dennis Adhiswara", "Ernest Prakasa", "Julie Estelle"],
+    "director": "Ernest Prakasa",
+    "studio": "Starvision Plus",
     "ageRating": "13+",
     "isAnswer": true
   },
@@ -180,6 +624,18 @@
     "isAnswer": true
   },
   {
+    "id": "dilan-1991",
+    "title": "Dilan 1991",
+    "year": 2019,
+    "runtime": 121,
+    "genres": ["Romansa", "Drama"],
+    "cast": ["Iqbaal Ramadhan", "Vanesha Prescilla", "Jerome Kurnia", "Adhisty Zara"],
+    "director": "Fajar Bustomi",
+    "studio": "Max Pictures",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
     "id": "dua-garis-biru",
     "title": "Dua Garis Biru",
     "year": 2019,
@@ -188,6 +644,18 @@
     "cast": ["Angga Yunanda", "Adhisty Zara", "Lulu Tobing", "Cut Mini"],
     "director": "Gina S. Noer",
     "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "makmum",
+    "title": "Makmum",
+    "year": 2019,
+    "runtime": 95,
+    "genres": ["Horor"],
+    "cast": ["Titi Kamal", "Ali Syakieb", "Tissa Biani", "Jajang C. Noer"],
+    "director": "Hadrah Daeng Ratu",
+    "studio": "Dee Company",
     "ageRating": "13+",
     "isAnswer": true
   },
@@ -201,7 +669,7 @@
     "director": "Joko Anwar",
     "studio": "Screenplay Films",
     "ageRating": "13+",
-    "isAnswer": false
+    "isAnswer": true
   },
   {
     "id": "perempuan-tanah-jahanam",
@@ -228,6 +696,90 @@
     "isAnswer": true
   },
   {
+    "id": "nkcthi",
+    "title": "Nanti Kita Cerita Tentang Hari Ini",
+    "year": 2020,
+    "runtime": 121,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Rachel Amanda", "Rio Dewanto", "Sheila Dara", "Donny Damara"],
+    "director": "Angga Dwimas Sasongko",
+    "studio": "Visinema Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "guru-guru-gokil",
+    "title": "Guru-Guru Gokil",
+    "year": 2020,
+    "runtime": 101,
+    "genres": ["Komedi", "Drama"],
+    "cast": ["Gading Marten", "Faradina Mufti", "Boris Bokir", "Dian Sastrowardoyo"],
+    "director": "Sammaria Simanjuntak",
+    "studio": "BASE Entertainment",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "ali-ratu-ratu-queens",
+    "title": "Ali & Ratu Ratu Queens",
+    "year": 2021,
+    "runtime": 100,
+    "genres": ["Komedi", "Drama", "Keluarga"],
+    "cast": ["Iqbaal Ramadhan", "Nirina Zubir", "Asri Welas", "Tika Panggabean"],
+    "director": "Lucky Kuswandi",
+    "studio": "Palari Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "penyalin-cahaya",
+    "title": "Penyalin Cahaya",
+    "year": 2021,
+    "runtime": 130,
+    "genres": ["Drama", "Misteri"],
+    "cast": ["Shenina Cinnamon", "Chicco Kurniawan", "Lutesha", "Jerome Kurnia"],
+    "director": "Wregas Bhanuteja",
+    "studio": "Rekata Studio",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "seperti-dendam-rindu-harus-dibayar-tuntas",
+    "title": "Seperti Dendam, Rindu Harus Dibayar Tuntas",
+    "year": 2021,
+    "runtime": 114,
+    "genres": ["Aksi", "Drama", "Romansa"],
+    "cast": ["Marthino Lio", "Ladya Cheryl", "Reza Rahadian", "Sal Priadi"],
+    "director": "Edwin",
+    "studio": "Palari Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "yuni",
+    "title": "Yuni",
+    "year": 2021,
+    "runtime": 95,
+    "genres": ["Drama"],
+    "cast": ["Arawinda Kirana", "Kevin Ardilova", "Dimas Aditya", "Asmara Abigail"],
+    "director": "Kamila Andini",
+    "studio": "Fourcolours Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "cinta-pertama-kedua-ketiga",
+    "title": "Cinta Pertama, Kedua & Ketiga",
+    "year": 2021,
+    "runtime": 108,
+    "genres": ["Drama", "Keluarga", "Romansa"],
+    "cast": ["Angga Yunanda", "Putri Marino", "Slamet Rahardjo", "Ira Wibowo"],
+    "director": "Gina S. Noer",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
     "id": "kkn-di-desa-penari",
     "title": "KKN di Desa Penari",
     "year": 2022,
@@ -250,6 +802,18 @@
     "studio": "Imajinari",
     "ageRating": "13+",
     "isAnswer": true
+  },
+  {
+    "id": "ivanna",
+    "title": "Ivanna",
+    "year": 2022,
+    "runtime": 103,
+    "genres": ["Horor", "Thriller"],
+    "cast": ["Caitlin Halderman", "Jovarel Callum", "Junior Roberts"],
+    "director": "Kimo Stamboel",
+    "studio": "MD Pictures",
+    "ageRating": "17+",
+    "isAnswer": false
   },
   {
     "id": "pengabdi-setan-2-communion",
@@ -288,6 +852,78 @@
     "isAnswer": true
   },
   {
+    "id": "before-now-and-then",
+    "title": "Before, Now & Then (Nana)",
+    "year": 2022,
+    "runtime": 103,
+    "genres": ["Drama", "Sejarah"],
+    "cast": ["Happy Salma", "Laura Basuki", "Arswendy Bening Swara", "Ibnu Jamil"],
+    "director": "Kamila Andini",
+    "studio": "Fourcolours Films",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "qodrat",
+    "title": "Qodrat",
+    "year": 2022,
+    "runtime": 102,
+    "genres": ["Horor", "Aksi", "Thriller"],
+    "cast": ["Vino G. Bastian", "Marsha Timothy", "Maudy Effrosina", "Randy Pangalila"],
+    "director": "Charles Gozali",
+    "studio": "Rapi Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "sri-asih",
+    "title": "Sri Asih",
+    "year": 2022,
+    "runtime": 135,
+    "genres": ["Aksi", "Petualangan", "Fiksi Ilmiah"],
+    "cast": ["Pevita Pearce", "Reza Rahadian", "Christine Hakim", "Jefri Nichol"],
+    "director": "Upi Avianto",
+    "studio": "Screenplay Bumilangit",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "cek-toko-sebelah-2",
+    "title": "Cek Toko Sebelah 2",
+    "year": 2022,
+    "runtime": 114,
+    "genres": ["Komedi", "Drama", "Keluarga"],
+    "cast": ["Ernest Prakasa", "Laura Basuki", "Dion Wiyoko", "Chew Kin Wah"],
+    "director": "Ernest Prakasa",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
+    "id": "jalan-yang-jauh-jangan-lupa-pulang",
+    "title": "Jalan yang Jauh, Jangan Lupa Pulang",
+    "year": 2023,
+    "runtime": 106,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Sheila Dara", "Jerome Kurnia", "Lutesha", "Rio Dewanto"],
+    "director": "Angga Dwimas Sasongko",
+    "studio": "Visinema Pictures",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
+    "id": "waktu-maghrib",
+    "title": "Waktu Maghrib",
+    "year": 2023,
+    "runtime": 104,
+    "genres": ["Horor", "Thriller"],
+    "cast": ["Ali Fikry", "Bima Sena", "Nafiza Fatia Rani", "Aulia Sarah"],
+    "director": "Sidharta Tata",
+    "studio": "Rapi Films",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
     "id": "sewu-dino",
     "title": "Sewu Dino",
     "year": 2023,
@@ -297,6 +933,18 @@
     "director": "Kimo Stamboel",
     "studio": "MD Pictures",
     "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "petualangan-sherina-2",
+    "title": "Petualangan Sherina 2",
+    "year": 2023,
+    "runtime": 126,
+    "genres": ["Musikal", "Petualangan", "Keluarga"],
+    "cast": ["Sherina Munaf", "Derby Romero", "Isyana Sarasvati", "Ardit Erwandha"],
+    "director": "Riri Riza",
+    "studio": "Miles Films",
+    "ageRating": "SU",
     "isAnswer": false
   },
   {
@@ -324,6 +972,54 @@
     "isAnswer": true
   },
   {
+    "id": "172-days",
+    "title": "172 Days",
+    "year": 2023,
+    "runtime": 103,
+    "genres": ["Biografi", "Drama", "Romansa"],
+    "cast": ["Yasmin Napper", "Bryan Domani"],
+    "director": "Hadrah Daeng Ratu",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "13-bom-di-jakarta",
+    "title": "13 Bom di Jakarta",
+    "year": 2023,
+    "runtime": 143,
+    "genres": ["Aksi", "Kriminal", "Thriller"],
+    "cast": ["Chicco Kurniawan", "Ardhito Pramono", "Lutesha", "Rio Dewanto"],
+    "director": "Angga Dwimas Sasongko",
+    "studio": "Visinema Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "24-jam-bersama-gaspar",
+    "title": "24 Jam Bersama Gaspar",
+    "year": 2023,
+    "runtime": 98,
+    "genres": ["Kriminal", "Drama", "Fiksi Ilmiah"],
+    "cast": ["Reza Rahadian", "Shenina Cinnamon", "Laura Basuki", "Kristo Immanuel"],
+    "director": "Yosep Anggi Noen",
+    "studio": "Visinema Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "ancika-1995",
+    "title": "Ancika: Dia yang Bersamaku 1995",
+    "year": 2024,
+    "runtime": 100,
+    "genres": ["Romansa", "Drama"],
+    "cast": ["Azizi Asadel", "Arbani Yasiz", "Daffa Wardhana"],
+    "director": "Benni Setiawan",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": false
+  },
+  {
     "id": "agak-laen",
     "title": "Agak Laen",
     "year": 2024,
@@ -334,6 +1030,18 @@
     "studio": "Imajinari",
     "ageRating": "13+",
     "isAnswer": true
+  },
+  {
+    "id": "badarawuhi-di-desa-penari",
+    "title": "Badarawuhi di Desa Penari",
+    "year": 2024,
+    "runtime": 122,
+    "genres": ["Horor", "Misteri"],
+    "cast": ["Aulia Sarah", "Maudy Effrosina", "Jourdy Pranata"],
+    "director": "Kimo Stamboel",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": false
   },
   {
     "id": "siksa-kubur",
@@ -348,6 +1056,114 @@
     "isAnswer": true
   },
   {
+    "id": "vina-sebelum-7-hari",
+    "title": "Vina: Sebelum 7 Hari",
+    "year": 2024,
+    "runtime": 100,
+    "genres": ["Horor", "Kriminal", "Drama"],
+    "cast": ["Nayla Denny Purnama", "Lydia Kandou", "Yusuf Mahardika"],
+    "director": "Anggy Umbara",
+    "studio": "Dee Company",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "ipar-adalah-maut",
+    "title": "Ipar Adalah Maut",
+    "year": 2024,
+    "runtime": 131,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Michelle Ziudith", "Deva Mahenra", "Davina Karamoy"],
+    "director": "Hanung Bramantyo",
+    "studio": "MD Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "kang-mak",
+    "title": "Kang Mak From Pee Mak",
+    "year": 2024,
+    "runtime": 122,
+    "genres": ["Komedi", "Horor", "Romansa"],
+    "cast": ["Vino G. Bastian", "Marsha Timothy", "Indro Warkop", "Tora Sudiro"],
+    "director": "Herwin Novianto",
+    "studio": "Falcon Pictures",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "home-sweet-loan",
+    "title": "Home Sweet Loan",
+    "year": 2024,
+    "runtime": 112,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Yunita Siregar", "Derby Romero", "Risty Tagor", "Fita Anggriani"],
+    "director": "Sabrina Rochelle Kalangie",
+    "studio": "Visinema Pictures",
+    "ageRating": "SU",
+    "isAnswer": true
+  },
+  {
+    "id": "kuasa-gelap",
+    "title": "Kuasa Gelap",
+    "year": 2024,
+    "runtime": 96,
+    "genres": ["Horor", "Thriller"],
+    "cast": ["Jerome Kurnia", "Lukman Sardi", "Astrid Tiar", "Lea Ciarachel"],
+    "director": "Bobby Prasetyo",
+    "studio": "Paragon Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "1-kakak-7-ponakan",
+    "title": "1 Kakak 7 Ponakan",
+    "year": 2025,
+    "runtime": 131,
+    "genres": ["Drama", "Keluarga"],
+    "cast": ["Chicco Kurniawan", "Amanda Rawles", "Fatih Unru", "Ringgo Agus Rahman"],
+    "director": "Yandy Laurens",
+    "studio": "Mandela Pictures",
+    "ageRating": "SU",
+    "isAnswer": true
+  },
+  {
+    "id": "petaka-gunung-gede",
+    "title": "Petaka Gunung Gede",
+    "year": 2025,
+    "runtime": 98,
+    "genres": ["Horor", "Petualangan"],
+    "cast": ["Arla Ailani", "Adzana Ashel", "Endy Arfian"],
+    "director": "Azhar Kinoi Lubis",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "komang",
+    "title": "Komang",
+    "year": 2025,
+    "runtime": 107,
+    "genres": ["Biografi", "Drama", "Romansa"],
+    "cast": ["Aurora Ribero", "Kiesha Alvaro", "Cut Mini", "Arie Kriting"],
+    "director": "Naya Anindita",
+    "studio": "Starvision Plus",
+    "ageRating": "13+",
+    "isAnswer": true
+  },
+  {
+    "id": "pabrik-gula",
+    "title": "Pabrik Gula",
+    "year": 2025,
+    "runtime": 132,
+    "genres": ["Horor", "Misteri"],
+    "cast": ["Arbani Yasiz", "Ersya Aurelia", "Erika Carlina"],
+    "director": "Awi Suryadi",
+    "studio": "MD Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
     "id": "jumbo",
     "title": "Jumbo",
     "year": 2025,
@@ -357,6 +1173,30 @@
     "director": "Ryan Adriandhy",
     "studio": "Visinema Studios",
     "ageRating": "SU",
+    "isAnswer": true
+  },
+  {
+    "id": "pengepungan-di-bukit-duri",
+    "title": "Pengepungan di Bukit Duri",
+    "year": 2025,
+    "runtime": 118,
+    "genres": ["Aksi", "Drama", "Thriller"],
+    "cast": ["Morgan Oey", "Omara Esteghlal", "Hana Pitrashata Malasan"],
+    "director": "Joko Anwar",
+    "studio": "Come and See Pictures",
+    "ageRating": "17+",
+    "isAnswer": true
+  },
+  {
+    "id": "sore-istri-dari-masa-depan",
+    "title": "Sore: Istri dari Masa Depan",
+    "year": 2025,
+    "runtime": 119,
+    "genres": ["Drama", "Romansa", "Fiksi Ilmiah"],
+    "cast": ["Sheila Dara", "Dion Wiyoko"],
+    "director": "Yandy Laurens",
+    "studio": "Cerita Films",
+    "ageRating": "13+",
     "isAnswer": true
   }
 ]
