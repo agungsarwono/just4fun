@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { FilmOption } from "@/types/film";
 
 interface FilmSearchComboboxProps {
@@ -24,10 +25,21 @@ export function FilmSearchCombobox({
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [shaking, setShaking] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function triggerInputShake() {
+    setShaking(false);
+    requestAnimationFrame(() => {
+      setShaking(true);
+    });
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    shakeTimerRef.current = setTimeout(() => setShaking(false), 380);
+  }
 
   const inputId = useId();
   const listboxId = useId();
@@ -86,7 +98,8 @@ export function FilmSearchCombobox({
   async function submitOption(film: FilmOption) {
     if (disabled || submitting) return;
     if (guessedIds.has(film.id)) {
-      setValidationError(`"${film.title}" sudah ditebak hari ini.`);
+      setValidationError(`"${film.title}" sudah ditebak pada ronde ini.`);
+      triggerInputShake();
       return;
     }
     setValidationError(null);
@@ -109,6 +122,7 @@ export function FilmSearchCombobox({
     const normalized = query.trim().toLowerCase();
     if (!normalized) {
       setValidationError("Ketik judul film Indonesia terlebih dahulu.");
+      triggerInputShake();
       setIsOpen(true);
       return;
     }
@@ -127,6 +141,7 @@ export function FilmSearchCombobox({
 
     setIsOpen(true);
     setValidationError("Pilih salah satu judul film dari daftar di bawah.");
+    triggerInputShake();
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -190,7 +205,11 @@ export function FilmSearchCombobox({
             </span>
           </div>
 
-          <div className="relative">
+          <motion.div
+            animate={shaking ? { x: [0, -10, 10, -8, 8, -4, 0] } : { x: 0 }}
+            transition={{ duration: 0.4, ease: "easeInOut" }}
+            className="relative"
+          >
             <input
               ref={inputRef}
               id={inputId}
@@ -256,31 +275,46 @@ export function FilmSearchCombobox({
                 </svg>
               </button>
             )}
-          </div>
+          </motion.div>
         </div>
 
         <button
           type="submit"
           disabled={disabled || submitting}
-          className="min-h-[48px] shrink-0 rounded-lg border-2 border-[#6C151E] bg-[#6C151E] px-6 py-2.5 text-sm font-bold text-[#F5DABF] hover:bg-[#521017] active:bg-[#3D0B10] disabled:border-[#C5B29E] disabled:bg-[#EFE3D3] disabled:text-[#5C4941]"
+          className="min-h-[48px] shrink-0 rounded-lg border-2 border-[#6C151E] bg-[#6C151E] px-6 py-2.5 text-sm font-bold text-[#F5DABF] hover:bg-[#521017] active:bg-[#3D0B10] active:scale-[0.97] transition-transform disabled:border-[#C5B29E] disabled:bg-[#EFE3D3] disabled:text-[#5C4941]"
         >
           {submitting ? "Memeriksa..." : "Kirim Tebakan"}
         </button>
       </form>
 
-      {validationError && (
-        <p role="alert" className="mt-1.5 text-sm font-semibold text-[#6C151E]">
-          {validationError}
-        </p>
-      )}
+      <AnimatePresence>
+        {validationError && (
+          <motion.p
+            key={validationError}
+            role="alert"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18 }}
+            className="mt-1.5 text-sm font-semibold text-[#6C151E]"
+          >
+            {validationError}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
-      {isOpen && !disabled && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label="Daftar judul film Indonesia"
-          className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-lg border-2 border-[#6C151E] bg-[#FFF9F2] py-1 shadow-lg"
-        >
+      <AnimatePresence>
+        {isOpen && !disabled && (
+          <motion.ul
+            id={listboxId}
+            role="listbox"
+            aria-label="Daftar judul film Indonesia"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-lg border-2 border-[#6C151E] bg-[#FFF9F2] py-1 shadow-lg"
+          >
           {filteredFilms.length === 0 ? (
             <li className="px-3.5 py-3 text-sm text-[#5C4941]">
               Tidak ada film yang cocok dengan &ldquo;{query}&rdquo;.
@@ -326,8 +360,9 @@ export function FilmSearchCombobox({
               );
             })
           )}
-        </ul>
-      )}
+          </motion.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

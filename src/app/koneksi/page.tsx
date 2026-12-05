@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { ConnectionCard, ConnectionGroup } from "@/lib/connections";
 import type { GameMode } from "@/types/film";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -135,10 +136,22 @@ export default function KoneksiPage() {
     Array<"correct" | "one_away" | "wrong">
   >([]);
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
+  const [boardShaking, setBoardShaking] = useState(false);
+  const [latestGroupId, setLatestGroupId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedChallenge, setCopiedChallenge] = useState(false);
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function triggerBoardShake() {
+    setBoardShaking(false);
+    requestAnimationFrame(() => {
+      setBoardShaking(true);
+    });
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    shakeTimerRef.current = setTimeout(() => setBoardShaking(false), 380);
+  }
 
   const applyPuzzlePayload = useCallback(
     (targetMode: GameMode, data: ConnectionsRoundResponse) => {
@@ -272,6 +285,7 @@ export default function KoneksiPage() {
     setRoundStatus("playing");
     setAttemptHistory([]);
     setSelectedIds([]);
+    setLatestGroupId(null);
     setFeedbackBanner(null);
     saveState(FREE_STORAGE_KEY, {
       key: meta.seed,
@@ -340,6 +354,7 @@ export default function KoneksiPage() {
             ? err.error
             : "Gagal memeriksa pilihan.",
         );
+        triggerBoardShake();
         return;
       }
 
@@ -357,6 +372,7 @@ export default function KoneksiPage() {
 
         setCards(nextCards);
         setSolvedGroups(nextGroups);
+        setLatestGroupId(data.group.id);
         setSelectedIds([]);
         setRoundStatus(nextStatus);
         setAttemptHistory(nextHistory);
@@ -383,6 +399,7 @@ export default function KoneksiPage() {
             : solvedGroups;
         const nextCards = data.isGameOver ? [] : cards;
 
+        triggerBoardShake();
         setMistakesUsed(nextMistakes);
         setRoundStatus(nextStatus);
         setSolvedGroups(nextGroups);
@@ -407,6 +424,7 @@ export default function KoneksiPage() {
       }
     } catch {
       setFeedbackBanner("Koneksi terputus saat memeriksa jawaban.");
+      triggerBoardShake();
     } finally {
       setSubmitting(false);
     }
@@ -593,9 +611,18 @@ export default function KoneksiPage() {
               <span className="text-xs font-medium text-[#F5DABF]/85">
                 Sisa Kesalahan
               </span>
-              <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#F5DABF] tabular-nums">
+              <motion.span
+                key={mistakesUsed}
+                animate={
+                  mistakesUsed > 0
+                    ? { x: [0, -8, 8, -5, 5, 0], scale: [1, 1.15, 1] }
+                    : undefined
+                }
+                transition={{ duration: 0.38 }}
+                className="inline-block font-[family-name:var(--font-display)] text-2xl font-bold text-[#F5DABF] tabular-nums"
+              >
                 {mistakesRemaining} / {maxMistakes}
-              </span>
+              </motion.span>
             </div>
 
             <div className="rounded-lg border border-[#F5DABF]/25 bg-[#0A2C2A] p-3 flex flex-col justify-between">
@@ -621,18 +648,39 @@ export default function KoneksiPage() {
           </div>
         </header>
 
-        {feedbackBanner && (
-          <output className="block rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-bold text-[#6C151E]">
-            {feedbackBanner}
-          </output>
-        )}
+        <AnimatePresence mode="wait">
+          {feedbackBanner && (
+            <motion.output
+              key={`${attemptHistory.length}-${feedbackBanner}`}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={
+                boardShaking
+                  ? { opacity: 1, y: 0, scale: 1, x: [0, -10, 10, -7, 7, 0] }
+                  : { opacity: 1, y: 0, scale: 1, x: 0 }
+              }
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.32 }}
+              className="block rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-bold text-[#6C151E]"
+            >
+              {feedbackBanner}
+            </motion.output>
+          )}
+        </AnimatePresence>
 
         {/* Solved Groups */}
         {solvedGroups.length > 0 && (
           <section aria-label="Grup yang sudah terbuka" className="space-y-3">
             {solvedGroups.map((group) => (
-              <div
+              <motion.div
                 key={group.id}
+                layout
+                initial={
+                  latestGroupId === group.id
+                    ? { opacity: 0, scale: 0.9, y: -12 }
+                    : false
+                }
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 280, damping: 22 }}
                 className={`rounded-xl border-2 p-4 ${tierCardStyle(group.difficulty)}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -646,27 +694,40 @@ export default function KoneksiPage() {
                 <p className="mt-1.5 text-sm font-semibold">
                   {group.items.map((item) => item.title).join(" · ")}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </section>
         )}
 
         {/* 4x4 Unsolved Cards Grid */}
         {cards.length > 0 && (
-          <section
+          <motion.section
             aria-label="Papan kartu film"
+            animate={
+              boardShaking ? { x: [0, -12, 12, -9, 9, -4, 0] } : { x: 0 }
+            }
+            transition={{ duration: 0.42, ease: "easeInOut" }}
             className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] p-4 sm:p-5 space-y-4"
           >
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
               {cards.map((card) => {
                 const isSelected = selectedIds.includes(card.id);
                 return (
-                  <button
+                  <motion.button
                     key={card.id}
+                    layout
                     type="button"
                     aria-pressed={isSelected}
                     disabled={roundStatus !== "playing" || submitting}
                     onClick={() => toggleCard(card.id)}
+                    whileHover={
+                      roundStatus === "playing" ? { y: -2 } : undefined
+                    }
+                    whileTap={
+                      roundStatus === "playing" ? { scale: 0.94 } : undefined
+                    }
+                    animate={{ scale: isSelected ? 0.97 : 1 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 24 }}
                     className={`min-h-[72px] sm:min-h-[84px] rounded-xl border-2 p-3 text-center text-xs sm:text-sm font-bold leading-snug transition-colors break-words ${
                       isSelected
                         ? "border-[#6C151E] bg-[#6C151E] text-[#F5DABF]"
@@ -674,7 +735,7 @@ export default function KoneksiPage() {
                     }`}
                   >
                     {card.title}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -715,13 +776,16 @@ export default function KoneksiPage() {
                 </button>
               </div>
             </div>
-          </section>
+          </motion.section>
         )}
 
         {/* End-of-Round Share Card */}
         {roundStatus !== "playing" && meta && (
-          <section
+          <motion.section
             aria-label="Ringkasan dan bagikan hasil Koneksi Sinema"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 280, damping: 24 }}
             className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] p-4 sm:p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -779,7 +843,7 @@ export default function KoneksiPage() {
                 </button>
               )}
             </div>
-          </section>
+          </motion.section>
         )}
       </main>
 

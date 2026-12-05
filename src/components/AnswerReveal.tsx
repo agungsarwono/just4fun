@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import type { RevealedAnswer } from "@/types/film";
 
 interface AnswerRevealProps {
@@ -10,7 +11,18 @@ interface AnswerRevealProps {
 
 export function AnswerReveal({ answer, won, guessCount }: AnswerRevealProps) {
   return (
-    <output
+    <motion.output
+      initial={won ? { opacity: 0, scale: 0.92, y: 12 } : { opacity: 0, x: 0 }}
+      animate={
+        won
+          ? { opacity: 1, scale: [0.94, 1.02, 1], y: 0 }
+          : { opacity: 1, x: [0, -10, 10, -8, 8, -4, 0] }
+      }
+      transition={
+        won
+          ? { duration: 0.45, ease: [0.16, 1, 0.3, 1] }
+          : { duration: 0.45, ease: "easeInOut" }
+      }
       className={`block rounded-xl border-2 p-4 sm:p-5 ${
         won
           ? "border-[#0F3D3A] bg-[#0F3D3A] text-[#F5DABF]"
@@ -37,6 +49,6 @@ export function AnswerReveal({ answer, won, guessCount }: AnswerRevealProps) {
           {answer.genres.join(", ")}
         </p>
       </div>
-    </output>
+    </motion.output>
   );
 }

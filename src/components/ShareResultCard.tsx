@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import type { GameMode, GuessResult, RevealedAnswer } from "@/types/film";
 import {
   type RoundStatus,
@@ -102,8 +103,11 @@ export function ShareResultCard({
   }
 
   return (
-    <section
+    <motion.section
       aria-label="Kartu ringkasan dan bagikan hasil"
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 280, damping: 24, delay: 0.1 }}
       className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] p-4 sm:p-5 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8C1AA] pb-3">
@@ -241,12 +245,12 @@ export function ShareResultCard({
           <button
             type="button"
             onClick={() => void handleNativeShare()}
-            className="min-h-[44px] rounded-lg border border-[#0F3D3A] bg-[#FFF9F2] px-4 py-2 text-sm font-bold text-[#0F3D3A] hover:bg-[#F5DABF]/50"
+            className="min-h-[44px] rounded-lg border border-[#0F3D3A] bg-[#FFF9F2] px-4 py-2 text-sm font-bold text-[#0F3D3A] hover:bg-[#F5DABF]/50 active:scale-[0.97] transition-transform"
           >
             Bagikan Lainnya
           </button>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

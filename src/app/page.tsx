@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import type {
   DailyMeta,
   FilmOption,
@@ -80,6 +81,7 @@ export default function HomePage() {
   const [dailyRound, setDailyRound] = useState<RoundState>(EMPTY_ROUND);
   const [freeRound, setFreeRound] = useState<RoundState>(EMPTY_ROUND);
   const [freeToken, setFreeToken] = useState<string>("");
+  const [latestGuessId, setLatestGuessId] = useState<string | null>(null);
   const [challengeCopied, setChallengeCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -185,6 +187,7 @@ export default function HomePage() {
   function switchMode(nextMode: GameMode) {
     setMode(nextMode);
     setErrorMessage("");
+    setLatestGuessId(null);
     setChallengeCopied(false);
     if (nextMode === "daily") {
       syncUrlSeed(null);
@@ -201,6 +204,7 @@ export default function HomePage() {
     setFreeRound(EMPTY_ROUND);
     setMode("free");
     setErrorMessage("");
+    setLatestGuessId(null);
     setChallengeCopied(false);
     syncUrlSeed(nextToken);
     saveStoredFreeRound({
@@ -232,6 +236,7 @@ export default function HomePage() {
     }
     setFreeRound(EMPTY_ROUND);
     setErrorMessage("");
+    setLatestGuessId(null);
     saveStoredFreeRound({
       roundToken: currentToken,
       guesses: [],
@@ -278,6 +283,7 @@ export default function HomePage() {
       }
 
       const data: GuessApiResponse = await response.json();
+      setLatestGuessId(data.result.filmId);
       const updatedGuesses = [...activeRound.guesses, data.result];
 
       let newStatus: RoundStatus = "playing";
@@ -519,12 +525,16 @@ export default function HomePage() {
         </header>
 
         {errorMessage && (
-          <p
+          <motion.p
+            key={errorMessage}
             role="alert"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, x: [0, -10, 10, -8, 8, -4, 0] }}
+            transition={{ duration: 0.4 }}
             className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-semibold text-[#6C151E]"
           >
             {errorMessage}
-          </p>
+          </motion.p>
         )}
 
         {/* Search Bento Tile */}
@@ -564,7 +574,11 @@ export default function HomePage() {
           </div>
         )}
 
-        <GuessBoard guesses={activeRound.guesses} maxGuesses={maxGuesses} />
+        <GuessBoard
+          guesses={activeRound.guesses}
+          maxGuesses={maxGuesses}
+          latestGuessId={latestGuessId}
+        />
 
         <div ref={boardBottomRef} />
       </main>

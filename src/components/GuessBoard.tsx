@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import type {
   GuessResult,
   NumberAttributeFeedback,
@@ -10,17 +11,55 @@ import type {
 interface GuessBoardProps {
   guesses: GuessResult[];
   maxGuesses: number;
+  latestGuessId?: string | null;
 }
 
-function NumberArrowIcon({ direction }: { direction: "up" | "down" }) {
+function isCompletelyColdGuess(guess: GuessResult): boolean {
+  const { attributes } = guess;
   return (
-    <svg
+    attributes.year.status !== "exact" &&
+    attributes.runtime.status !== "exact" &&
+    attributes.genres.status === "none" &&
+    attributes.cast.status === "none" &&
+    attributes.director.status === "none" &&
+    attributes.studio.status === "none" &&
+    attributes.ageRating.status === "none"
+  );
+}
+
+const TILE_INITIAL = { opacity: 0, rotateX: -75, y: 14, scale: 0.92 };
+const TILE_ANIMATE = { opacity: 1, rotateX: 0, y: 0, scale: 1 };
+
+function tileTransition(delaySec: number) {
+  return {
+    type: "spring" as const,
+    stiffness: 260,
+    damping: 20,
+    delay: delaySec,
+  };
+}
+
+function NumberArrowIcon({
+  direction,
+  animate,
+}: {
+  direction: "up" | "down";
+  animate?: boolean;
+}) {
+  return (
+    <motion.svg
       width="14"
       height="14"
       viewBox="0 0 14 14"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
+      animate={
+        animate
+          ? { y: direction === "up" ? [0, -6, 0] : [0, 6, 0] }
+          : undefined
+      }
+      transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
     >
       {direction === "up" ? (
         <path
@@ -37,7 +76,7 @@ function NumberArrowIcon({ direction }: { direction: "up" | "down" }) {
           strokeLinecap="square"
         />
       )}
-    </svg>
+    </motion.svg>
   );
 }
 
@@ -67,12 +106,16 @@ function NumberCell({
   unit,
   higherHint,
   lowerHint,
+  animate,
+  delaySec = 0,
 }: {
   label: string;
   feedback: NumberAttributeFeedback;
   unit?: string;
   higherHint: string;
   lowerHint: string;
+  animate?: boolean;
+  delaySec?: number;
 }) {
   const isExact = feedback.status === "exact";
   const boxClass = isExact
@@ -86,7 +129,11 @@ function NumberCell({
       : lowerHint;
 
   return (
-    <div
+    <motion.div
+      initial={animate ? TILE_INITIAL : false}
+      animate={TILE_ANIMATE}
+      transition={tileTransition(delaySec)}
+      style={{ transformPerspective: 700 }}
       className={`min-w-0 flex flex-col justify-between rounded-lg border px-2.5 py-2 ${boxClass}`}
       aria-label={`${label}: ${feedback.value}${unit ? ` ${unit}` : ""}, ${statusText}`}
     >
@@ -104,6 +151,7 @@ function NumberCell({
           ) : (
             <NumberArrowIcon
               direction={feedback.status === "higher" ? "up" : "down"}
+              animate={animate}
             />
           )}
         </span>
@@ -111,16 +159,20 @@ function NumberCell({
       <span className="mt-0.5 text-[11px] font-medium leading-tight">
         {statusText}
       </span>
-    </div>
+    </motion.div>
   );
 }
 
 function SetCell({
   label,
   feedback,
+  animate,
+  delaySec = 0,
 }: {
   label: string;
   feedback: SetAttributeFeedback;
+  animate?: boolean;
+  delaySec?: number;
 }) {
   const matchedSet = new Set(
     feedback.matchedValues.map((item) => item.trim().toLowerCase()),
@@ -141,7 +193,11 @@ function SetCell({
         : "Tidak cocok";
 
   return (
-    <div
+    <motion.div
+      initial={animate ? TILE_INITIAL : false}
+      animate={TILE_ANIMATE}
+      transition={tileTransition(delaySec)}
+      style={{ transformPerspective: 700 }}
       className={`min-w-0 flex flex-col justify-between rounded-lg border px-2.5 py-2 ${containerClass}`}
       aria-label={`${label}: ${feedback.value.join(", ")}. Status: ${statusLabel}`}
     >
@@ -178,16 +234,20 @@ function SetCell({
       <span className="hidden lg:block mt-1 text-[11px] font-semibold">
         {statusLabel}
       </span>
-    </div>
+    </motion.div>
   );
 }
 
 function SingleCell({
   label,
   feedback,
+  animate,
+  delaySec = 0,
 }: {
   label: string;
   feedback: SingleAttributeFeedback;
+  animate?: boolean;
+  delaySec?: number;
 }) {
   const isExact = feedback.status === "exact";
   const boxClass = isExact
@@ -195,7 +255,11 @@ function SingleCell({
     : "border-[#C5B29E] bg-[#EFE3D3] text-[#3B2F2A]";
 
   return (
-    <div
+    <motion.div
+      initial={animate ? TILE_INITIAL : false}
+      animate={TILE_ANIMATE}
+      transition={tileTransition(delaySec)}
+      style={{ transformPerspective: 700 }}
       className={`min-w-0 flex flex-col justify-between rounded-lg border px-2.5 py-2 ${boxClass}`}
       aria-label={`${label}: ${feedback.value}, ${isExact ? "Cocok" : "Beda"}`}
     >
@@ -211,11 +275,15 @@ function SingleCell({
       <span className="mt-0.5 text-[11px] font-medium">
         {isExact ? "Cocok" : "Beda"}
       </span>
-    </div>
+    </motion.div>
   );
 }
 
-export function GuessBoard({ guesses, maxGuesses }: GuessBoardProps) {
+export function GuessBoard({
+  guesses,
+  maxGuesses,
+  latestGuessId,
+}: GuessBoardProps) {
   if (guesses.length === 0) {
     return (
       <section
@@ -270,58 +338,106 @@ export function GuessBoard({ guesses, maxGuesses }: GuessBoardProps) {
       </div>
 
       <ol className="space-y-3">
-        {guesses.map((guess, index) => (
-          <li
-            key={guess.filmId}
-            className={`overflow-hidden rounded-xl border-2 p-3 ${
-              guess.isCorrect
-                ? "border-[#0F3D3A] bg-[#FFF9F2]"
-                : "border-[#D8C1AA] bg-[#FFF9F2]"
-            }`}
-          >
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.75fr)_minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.65fr)] lg:items-stretch">
-              <div className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex flex-col justify-center rounded-lg bg-[#F5DABF]/65 px-3 py-2">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-[#6C151E] tabular-nums">
-                  Tebakan #{index + 1}
-                </span>
-                <span className="text-sm font-bold text-[#241917] leading-snug break-words">
-                  {guess.title}
-                </span>
-              </div>
+        {guesses.map((guess, index) => {
+          const isLatest = latestGuessId === guess.filmId;
+          const isCold = isLatest && isCompletelyColdGuess(guess);
+          return (
+            <motion.li
+              key={guess.filmId}
+              initial={isLatest ? { opacity: 0, y: 12 } : false}
+              animate={
+                isCold
+                  ? { opacity: 1, y: 0, x: [0, -10, 10, -8, 8, -4, 0] }
+                  : guess.isCorrect && isLatest
+                    ? { opacity: 1, y: 0, scale: [0.97, 1.02, 1] }
+                    : { opacity: 1, y: 0 }
+              }
+              transition={{ duration: 0.42, ease: "easeOut" }}
+              className={`overflow-hidden rounded-xl border-2 p-3 ${
+                guess.isCorrect
+                  ? "border-[#0F3D3A] bg-[#FFF9F2]"
+                  : "border-[#D8C1AA] bg-[#FFF9F2]"
+              }`}
+            >
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.75fr)_minmax(0,0.8fr)_minmax(0,1.25fr)_minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.65fr)] lg:items-stretch">
+                <motion.div
+                  initial={isLatest ? TILE_INITIAL : false}
+                  animate={TILE_ANIMATE}
+                  transition={tileTransition(0)}
+                  style={{ transformPerspective: 700 }}
+                  className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex flex-col justify-center rounded-lg bg-[#F5DABF]/65 px-3 py-2"
+                >
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#6C151E] tabular-nums">
+                    Tebakan #{index + 1}
+                  </span>
+                  <span className="text-sm font-bold text-[#241917] leading-snug break-words">
+                    {guess.title}
+                  </span>
+                </motion.div>
 
-              <NumberCell
-                label="Tahun"
-                feedback={guess.attributes.year}
-                higherHint="Lebih baru"
-                lowerHint="Lebih lama"
-              />
+                <NumberCell
+                  label="Tahun"
+                  feedback={guess.attributes.year}
+                  higherHint="Lebih baru"
+                  lowerHint="Lebih lama"
+                  animate={isLatest}
+                  delaySec={0.07}
+                />
 
-              <NumberCell
-                label="Durasi"
-                feedback={guess.attributes.runtime}
-                unit="mnt"
-                higherHint="Lebih panjang"
-                lowerHint="Lebih singkat"
-              />
+                <NumberCell
+                  label="Durasi"
+                  feedback={guess.attributes.runtime}
+                  unit="mnt"
+                  higherHint="Lebih panjang"
+                  lowerHint="Lebih singkat"
+                  animate={isLatest}
+                  delaySec={0.14}
+                />
 
-              <div className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex">
-                <div className="w-full min-w-0 flex [&>*]:w-full">
-                  <SetCell label="Genre" feedback={guess.attributes.genres} />
+                <div className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex">
+                  <div className="w-full min-w-0 flex [&>*]:w-full">
+                    <SetCell
+                      label="Genre"
+                      feedback={guess.attributes.genres}
+                      animate={isLatest}
+                      delaySec={0.21}
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex">
-                <div className="w-full min-w-0 flex [&>*]:w-full">
-                  <SetCell label="Pemeran" feedback={guess.attributes.cast} />
+                <div className="col-span-2 sm:col-span-3 lg:col-span-1 min-w-0 flex">
+                  <div className="w-full min-w-0 flex [&>*]:w-full">
+                    <SetCell
+                      label="Pemeran"
+                      feedback={guess.attributes.cast}
+                      animate={isLatest}
+                      delaySec={0.28}
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <SingleCell label="Sutradara" feedback={guess.attributes.director} />
-              <SingleCell label="Studio" feedback={guess.attributes.studio} />
-              <SingleCell label="Rating" feedback={guess.attributes.ageRating} />
-            </div>
-          </li>
-        ))}
+                <SingleCell
+                  label="Sutradara"
+                  feedback={guess.attributes.director}
+                  animate={isLatest}
+                  delaySec={0.35}
+                />
+                <SingleCell
+                  label="Studio"
+                  feedback={guess.attributes.studio}
+                  animate={isLatest}
+                  delaySec={0.42}
+                />
+                <SingleCell
+                  label="Rating"
+                  feedback={guess.attributes.ageRating}
+                  animate={isLatest}
+                  delaySec={0.49}
+                />
+              </div>
+            </motion.li>
+          );
+        })}
       </ol>
     </section>
   );
