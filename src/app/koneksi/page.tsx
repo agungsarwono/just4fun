@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import type { ConnectionCard, ConnectionGroup } from "@/lib/connections";
 import type { GameMode } from "@/types/film";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { ModalDialog } from "@/components/ModalDialog";
+import {
+  ToastNotification,
+  type ToastItem,
+  type ToastVariant,
+} from "@/components/ToastNotification";
 
 interface ConnectionsRoundResponse {
   mode: GameMode;
@@ -135,7 +140,7 @@ export default function KoneksiPage() {
   const [attemptHistory, setAttemptHistory] = useState<
     Array<"correct" | "one_away" | "wrong">
   >([]);
-  const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastItem | null>(null);
   const [boardShaking, setBoardShaking] = useState(false);
   const [latestGroupId, setLatestGroupId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -143,6 +148,19 @@ export default function KoneksiPage() {
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedChallenge, setCopiedChallenge] = useState(false);
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastIdRef = useRef(0);
+
+  const showToast = useCallback(
+    (message: string, variant: ToastVariant = "error") => {
+      toastIdRef.current += 1;
+      setToast({ id: toastIdRef.current, message, variant });
+    },
+    [],
+  );
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
+  }, []);
 
   function triggerBoardShake() {
     setBoardShaking(false);
@@ -200,7 +218,7 @@ export default function KoneksiPage() {
     async (targetMode: GameMode, targetSeed?: string) => {
       setLoading(true);
       setErrorMessage("");
-      setFeedbackBanner(null);
+      setToast(null);
       setSelectedIds([]);
 
       try {
@@ -286,7 +304,7 @@ export default function KoneksiPage() {
     setAttemptHistory([]);
     setSelectedIds([]);
     setLatestGroupId(null);
-    setFeedbackBanner(null);
+    setToast(null);
     saveState(FREE_STORAGE_KEY, {
       key: meta.seed,
       cards: uniqueCards,
@@ -299,7 +317,6 @@ export default function KoneksiPage() {
 
   function toggleCard(cardId: string) {
     if (roundStatus !== "playing" || submitting) return;
-    setFeedbackBanner(null);
     setSelectedIds((prev) => {
       if (prev.includes(cardId)) {
         return prev.filter((id) => id !== cardId);
@@ -326,7 +343,6 @@ export default function KoneksiPage() {
     }
 
     setSubmitting(true);
-    setFeedbackBanner(null);
 
     try {
       const res = await fetch("/api/connections", {
@@ -349,10 +365,11 @@ export default function KoneksiPage() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        setFeedbackBanner(
+        showToast(
           err && typeof err.error === "string"
             ? err.error
             : "Gagal memeriksa pilihan.",
+          "error",
         );
         triggerBoardShake();
         return;
@@ -376,10 +393,11 @@ export default function KoneksiPage() {
         setSelectedIds([]);
         setRoundStatus(nextStatus);
         setAttemptHistory(nextHistory);
-        setFeedbackBanner(
+        showToast(
           data.isComplete
             ? "Luar biasa! Keempat grup berhasil ditemukan."
             : `Tepat! Grup "${data.group.title}" terpecahkan.`,
+          "success",
         );
 
         saveState(storageKey, {
@@ -405,13 +423,13 @@ export default function KoneksiPage() {
         setSolvedGroups(nextGroups);
         setCards(nextCards);
         setAttemptHistory(nextHistory);
-        setFeedbackBanner(
-          data.isGameOver
-            ? "Kesempatan habis! Berikut kunci keempat grupnya."
-            : data.status === "one_away"
-              ? "Hampir tepat! 3 dari 4 film sudah satu grup."
-              : "Belum cocok. Coba kombinasi 4 film lain.",
-        );
+        if (data.isGameOver) {
+          showToast("Kesempatan habis! Berikut kunci keempat grupnya.", "error");
+        } else if (data.status === "one_away") {
+          showToast("Hampir tepat! 3 dari 4 film sudah satu grup.", "warning");
+        } else {
+          showToast("Belum cocok. Coba kombinasi 4 film lain.", "error");
+        }
 
         saveState(storageKey, {
           key: roundKey,
@@ -423,7 +441,7 @@ export default function KoneksiPage() {
         });
       }
     } catch {
-      setFeedbackBanner("Koneksi terputus saat memeriksa jawaban.");
+      showToast("Koneksi terputus saat memeriksa jawaban.", "error");
       triggerBoardShake();
     } finally {
       setSubmitting(false);
@@ -648,25 +666,6 @@ export default function KoneksiPage() {
           </div>
         </header>
 
-        <AnimatePresence mode="wait">
-          {feedbackBanner && (
-            <motion.output
-              key={`${attemptHistory.length}-${feedbackBanner}`}
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={
-                boardShaking
-                  ? { opacity: 1, y: 0, scale: 1, x: [0, -10, 10, -7, 7, 0] }
-                  : { opacity: 1, y: 0, scale: 1, x: 0 }
-              }
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.32 }}
-              className="block rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-bold text-[#6C151E]"
-            >
-              {feedbackBanner}
-            </motion.output>
-          )}
-        </AnimatePresence>
-
         {/* Solved Groups */}
         {solvedGroups.length > 0 && (
           <section aria-label="Grup yang sudah terbuka" className="space-y-3">
@@ -875,6 +874,8 @@ export default function KoneksiPage() {
           </p>
         </div>
       </ModalDialog>
+
+      <ToastNotification toast={toast} onDismiss={dismissToast} />
     </>
   );
 }

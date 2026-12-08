@@ -11,6 +11,7 @@ interface FilmSearchComboboxProps {
   submitting: boolean;
   remainingGuesses: number;
   onSubmitFilm: (filmId: string) => Promise<void> | void;
+  onValidationError?: (message: string) => void;
 }
 
 export function FilmSearchCombobox({
@@ -20,6 +21,7 @@ export function FilmSearchCombobox({
   submitting,
   remainingGuesses,
   onSubmitFilm,
+  onValidationError,
 }: FilmSearchComboboxProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -95,11 +97,16 @@ export function FilmSearchCombobox({
     return -1;
   }
 
+  function reportValidationError(message: string) {
+    setValidationError(message);
+    onValidationError?.(message);
+    triggerInputShake();
+  }
+
   async function submitOption(film: FilmOption) {
     if (disabled || submitting) return;
     if (guessedIds.has(film.id)) {
-      setValidationError(`"${film.title}" sudah ditebak pada ronde ini.`);
-      triggerInputShake();
+      reportValidationError(`"${film.title}" sudah ditebak pada ronde ini.`);
       return;
     }
     setValidationError(null);
@@ -121,8 +128,7 @@ export function FilmSearchCombobox({
 
     const normalized = query.trim().toLowerCase();
     if (!normalized) {
-      setValidationError("Ketik judul film Indonesia terlebih dahulu.");
-      triggerInputShake();
+      reportValidationError("Ketik judul film Indonesia terlebih dahulu.");
       setIsOpen(true);
       return;
     }
@@ -140,8 +146,7 @@ export function FilmSearchCombobox({
     }
 
     setIsOpen(true);
-    setValidationError("Pilih salah satu judul film dari daftar di bawah.");
-    triggerInputShake();
+    reportValidationError("Pilih salah satu judul film dari daftar di bawah.");
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -288,7 +293,7 @@ export function FilmSearchCombobox({
       </form>
 
       <AnimatePresence>
-        {validationError && (
+        {validationError && !onValidationError && (
           <motion.p
             key={validationError}
             role="alert"
@@ -315,51 +320,50 @@ export function FilmSearchCombobox({
             transition={{ duration: 0.16, ease: "easeOut" }}
             className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-lg border-2 border-[#6C151E] bg-[#FFF9F2] py-1 shadow-lg"
           >
-          {filteredFilms.length === 0 ? (
-            <li className="px-3.5 py-3 text-sm text-[#5C4941]">
-              Tidak ada film yang cocok dengan &ldquo;{query}&rdquo;.
-            </li>
-          ) : (
-            filteredFilms.map((film, index) => {
-              const alreadyGuessed = guessedIds.has(film.id);
-              const isActive = index === activeIndex;
-              return (
-                <li
-                  key={film.id}
-                  id={`${listboxId}-opt-${film.id}`}
-                  ref={(el) => {
-                    optionRefs.current[index] = el;
-                  }}
-                  role="option"
-                  aria-selected={isActive}
-                  aria-disabled={alreadyGuessed}
-                  onMouseEnter={() => {
-                    if (!alreadyGuessed) setActiveIndex(index);
-                  }}
-                  onMouseDown={(event) => {
-                    event.preventDefault();
-                    if (!alreadyGuessed) {
-                      void submitOption(film);
-                    }
-                  }}
-                  className={`flex min-h-[44px] items-center justify-between gap-3 px-3.5 py-2 text-sm transition-colors ${
-                    alreadyGuessed
-                      ? "bg-[#EFE3D3]/70 text-[#5C4941] opacity-75"
-                      : isActive
-                        ? "bg-[#0F3D3A] text-[#F5DABF]"
-                        : "text-[#241917] hover:bg-[#F5DABF]/60"
-                  }`}
-                >
-                  <span className="font-medium">{film.title}</span>
-                  {alreadyGuessed && (
-                    <span className="shrink-0 rounded border border-[#6C151E] px-2 py-0.5 text-xs font-semibold text-[#6C151E]">
-                      Sudah ditebak
-                    </span>
-                  )}
-                </li>
-              );
-            })
-          )}
+            {filteredFilms.length === 0 ? (
+              <li className="px-3.5 py-3 text-sm text-[#5C4941]">
+                Tidak ada film yang cocok dengan &ldquo;{query}&rdquo;.
+              </li>
+            ) : (
+              filteredFilms.map((film, index) => {
+                const alreadyGuessed = guessedIds.has(film.id);
+                const isActive = index === activeIndex;
+                return (
+                  <li
+                    key={film.id}
+                    id={`${listboxId}-opt-${film.id}`}
+                    ref={(el) => {
+                      optionRefs.current[index] = el;
+                    }}
+                    role="option"
+                    aria-selected={isActive}
+                    aria-disabled={alreadyGuessed}
+                    onMouseEnter={() => {
+                      if (!alreadyGuessed) setActiveIndex(index);
+                    }}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      if (!alreadyGuessed) {
+                        void submitOption(film);
+                      }
+                    }}
+                    className={`flex min-h-[44px] items-center justify-between gap-3 px-3.5 py-2 text-sm transition-colors ${alreadyGuessed
+                        ? "bg-[#EFE3D3]/70 text-[#5C4941] opacity-75"
+                        : isActive
+                          ? "bg-[#0F3D3A] text-[#F5DABF]"
+                          : "text-[#241917] hover:bg-[#F5DABF]/60"
+                      }`}
+                  >
+                    <span className="font-medium">{film.title}</span>
+                    {alreadyGuessed && (
+                      <span className="shrink-0 rounded border border-[#6C151E] px-2 py-0.5 text-xs font-semibold text-[#6C151E]">
+                        Sudah ditebak
+                      </span>
+                    )}
+                  </li>
+                );
+              })
+            )}
           </motion.ul>
         )}
       </AnimatePresence>

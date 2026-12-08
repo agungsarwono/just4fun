@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
 import type {
   DailyMeta,
   FilmOption,
@@ -30,6 +29,11 @@ import { GuessBoard } from "@/components/GuessBoard";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
 import { ShareResultCard } from "@/components/ShareResultCard";
 import { StatsModal } from "@/components/StatsModal";
+import {
+  ToastNotification,
+  type ToastItem,
+  type ToastVariant,
+} from "@/components/ToastNotification";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -88,8 +92,22 @@ export default function HomePage() {
   const [stats, setStats] = useState<StoredStats>(createEmptyStats);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [toast, setToast] = useState<ToastItem | null>(null);
 
   const boardBottomRef = useRef<HTMLDivElement>(null);
+  const toastIdRef = useRef(0);
+
+  const showToast = useCallback(
+    (message: string, variant: ToastVariant = "error") => {
+      toastIdRef.current += 1;
+      setToast({ id: toastIdRef.current, message, variant });
+    },
+    [],
+  );
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
+  }, []);
 
   const applyLoadedPayload = useCallback(
     (data: { films: FilmOption[]; meta: DailyMeta }) => {
@@ -187,6 +205,7 @@ export default function HomePage() {
   function switchMode(nextMode: GameMode) {
     setMode(nextMode);
     setErrorMessage("");
+    setToast(null);
     setLatestGuessId(null);
     setChallengeCopied(false);
     if (nextMode === "daily") {
@@ -204,6 +223,7 @@ export default function HomePage() {
     setFreeRound(EMPTY_ROUND);
     setMode("free");
     setErrorMessage("");
+    setToast(null);
     setLatestGuessId(null);
     setChallengeCopied(false);
     syncUrlSeed(nextToken);
@@ -236,6 +256,7 @@ export default function HomePage() {
     }
     setFreeRound(EMPTY_ROUND);
     setErrorMessage("");
+    setToast(null);
     setLatestGuessId(null);
     saveStoredFreeRound({
       roundToken: currentToken,
@@ -278,7 +299,7 @@ export default function HomePage() {
           errorData && typeof errorData.error === "string"
             ? errorData.error
             : "Terjadi kesalahan saat mengirim tebakan.";
-        setErrorMessage(msg);
+        showToast(msg, "error");
         return;
       }
 
@@ -337,6 +358,14 @@ export default function HomePage() {
       }
 
       setErrorMessage("");
+      if (newStatus === "lost") {
+        showToast("Kesempatan habis! Jawaban ronde ini telah dibuka.", "error");
+      } else if (!data.result.isCorrect) {
+        showToast(
+          `"${data.result.title}" belum tepat. Cek petunjuk atribut!`,
+          "error",
+        );
+      }
 
       requestAnimationFrame(() => {
         boardBottomRef.current?.scrollIntoView({
@@ -345,7 +374,7 @@ export default function HomePage() {
         });
       });
     } catch {
-      setErrorMessage("Koneksi terputus. Coba lagi.");
+      showToast("Koneksi terputus. Coba lagi.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -524,19 +553,6 @@ export default function HomePage() {
           </div>
         </header>
 
-        {errorMessage && (
-          <motion.p
-            key={errorMessage}
-            role="alert"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0, x: [0, -10, 10, -8, 8, -4, 0] }}
-            transition={{ duration: 0.4 }}
-            className="rounded-xl border-2 border-[#6C151E] bg-[#FFF9F2] px-4 py-3 text-sm font-semibold text-[#6C151E]"
-          >
-            {errorMessage}
-          </motion.p>
-        )}
-
         {/* Search Bento Tile */}
         <section
           aria-label="Kolom pencarian tebakan"
@@ -549,6 +565,7 @@ export default function HomePage() {
             submitting={submitting}
             remainingGuesses={maxGuesses - activeRound.guesses.length}
             onSubmitFilm={handleSubmitFilm}
+            onValidationError={(msg) => showToast(msg, "error")}
           />
         </section>
 
@@ -596,6 +613,8 @@ export default function HomePage() {
         onClose={() => setShowStats(false)}
         stats={stats}
       />
+
+      <ToastNotification toast={toast} onDismiss={dismissToast} />
     </>
   );
 }
